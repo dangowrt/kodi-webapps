@@ -228,17 +228,19 @@ file disagree, the draft is right and this file needs correcting.
   setting `encryptedmedia`, as "Encrypted media" describes (needs
   `kodi.webapp` 1.4.0 or later).
 
-Each add-on has a profile of its own, named by the add-on id: cookies,
-storage and logins persist across restarts and never mix with other web
-apps. The page's media state (video, audio, paused) drives Kodi's
-screensaver and display power rules. `window.close()` in the top
-document asks Kodi to leave the app. Leaving an app, that way or by
-starting another one, closes its view: nothing of the page keeps
-running, and the next start loads the start URL afresh. Session
-cookies outlive the view and last until Kodi exits, by design, so that
-returning to an app while Kodi runs finds its session as the viewer
-left it; a page that tells a new session from a returning one by a
-session cookie sees a new session only after Kodi restarts.
+Each add-on has a profile of its own, named by the add-on id: cookies
+with an expiry date, local storage and IndexedDB persist across
+restarts and never mix with other web apps. The page's media state
+(video, audio, paused) drives Kodi's screensaver and display power
+rules. `window.close()` in the top document asks Kodi to leave the app.
+Leaving an app, that way or by starting another one, closes its view
+as closing a browser does: nothing of the page keeps running, session
+cookies and session storage end with it, and the next start loads the
+start URL afresh. A login that a page keeps only in a session cookie
+therefore lasts until the app is left, and a page that tells a new
+session from a returning one by a session cookie sees a new session at
+every start. Going to Kodi's menus keeps the app's view, and with it
+its session.
 
 ### Web app modules
 
@@ -698,8 +700,8 @@ services show it only to connections from the EU. Test from a country
 where the service asks, with an empty profile: stop Kodi, remove the
 app's profile, `userdata/webdata/kodi-webview/<id>/` in Kodi's data
 directory, and start Kodi again. Some apps ask only on their second
-start, once they have seen their cookies persist; that start needs a
-Kodi restart too, as session cookies last until Kodi exits.
+start, once they have seen their cookies persist; for that start,
+leave the app and start it again.
 
 ## Porting checklist
 
