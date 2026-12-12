@@ -70,6 +70,13 @@
     return runModifiers(kw.jsonModifiers, json);
   };
 
+  // Response.json() parses natively, past the hook above
+  Response.prototype.json = function () {
+    return this.text().then(function (text) {
+      return JSON.parse(text);
+    });
+  };
+
   const OriginalXHR = window.XMLHttpRequest;
   const responseTextGetter =
       Object.getOwnPropertyDescriptor(OriginalXHR.prototype, 'responseText').get;
