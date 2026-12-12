@@ -8,9 +8,19 @@
 // whatever the advert counts 20-noads.js zeroes, and hides the video on a
 // seek past one until the break is over. With no advert there is no break
 // to end and the picture stays black, so content starts with no cue points.
+//
+// 20-noads.js hooks the player class first; its accessor stays in place.
 
 (function () {
     var player;
+    var outer = Object.getOwnPropertyDescriptor(window, "videoLa7") || {
+        get: function () {
+            return player;
+        },
+        set: function (value) {
+            player = value;
+        }
+    };
 
     function hbbtv_patch(proto) {
         var is_hbbtv = proto._isHbbTV;
@@ -52,10 +62,10 @@
     Object.defineProperty(window, "videoLa7", {
         configurable: true,
         get: function () {
-            return player;
+            return outer.get();
         },
         set: function (value) {
-            player = value;
+            outer.set(value);
             player_patch(value);
         }
     });

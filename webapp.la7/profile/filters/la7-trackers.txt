@@ -5,3 +5,6 @@
 ! library that identifies the device to the player's advert requests
 ||securepubads.g.doubleclick.net/tag/js/gpt.js
 ||imasdk.googleapis.com/pal/
+! The VAST answers to the player's advert requests, should the player stop
+! honouring the switch 20-noads.js sets
+||pubads.g.doubleclick.net/gampad/ads

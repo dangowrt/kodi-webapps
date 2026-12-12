@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// The La7 player takes the number of preroll, midroll and postroll adverts
-// to fetch from window.rsetLa7.platforms.<platform>.<live|VOD|clip>; with no
-// advert URLs it plays the video at once. The counts are zeroed whenever the
-// page stores or reads that configuration; a missing count would mean three
-// live prerolls, so they are set to zero rather than removed.
+// The La7 player takes the number of preroll and midroll adverts to fetch
+// from the options the app constructs it with, the counts La7's CMS gives
+// each video, and otherwise from window.rsetLa7.platforms.<platform>.
+// <live|VOD|clip>, where a missing count means three live prerolls. Its
+// option noAds, which the app sets for programmes La7 publishes without
+// adverts, makes it fetch none and place no midroll cue points. Every
+// player is constructed with noAds set, and the configured counts are
+// zeroed whenever the page stores or reads them.
 
 (function () {
-    var config;
+    var config, player;
 
     function rollsZero(rolls) {
         if (!rolls || typeof rolls !== "object")
@@ -26,6 +29,21 @@
                 rollsZero(config.platforms[platform][kind]);
     }
 
+    function player_wrap(cls) {
+        var wrapped;
+
+        if (typeof cls !== "function")
+            return cls;
+        wrapped = function (options) {
+            if (options && typeof options === "object")
+                options.noAds = true;
+            return Reflect.construct(cls, arguments);
+        };
+        wrapped.prototype = cls.prototype;
+        Object.setPrototypeOf(wrapped, cls);
+        return wrapped;
+    }
+
     Object.defineProperty(window, "rsetLa7", {
         configurable: true,
         get: function () {
@@ -35,6 +53,16 @@
         set: function (value) {
             config = value;
             configZero();
+        }
+    });
+
+    Object.defineProperty(window, "videoLa7", {
+        configurable: true,
+        get: function () {
+            return player;
+        },
+        set: function (value) {
+            player = player_wrap(value);
         }
     });
 })();
