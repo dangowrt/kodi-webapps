@@ -8,3 +8,8 @@
 ! The VAST answers to the player's advert requests, should the player stop
 ! honouring the switch 20-noads.js sets
 ||pubads.g.doubleclick.net/gampad/ads
+! La7's own telemetry: the agent and the probe that hooks the player, and
+! the host both send their beacons to; rset.json shares the script host
+||d3on3f7zdcfg.cloudfront.net/hbbtv/la7telemetry-
+||d3on3f7zdcfg.cloudfront.net/hbbtv/la7player-probe-
+||hits.la7.it^
